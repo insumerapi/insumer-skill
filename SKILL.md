@@ -1,6 +1,6 @@
 ---
 name: insumer
-description: Add wallet auth to a project, condition-based access across 37 chains,
+description: Add wallet auth to a project, condition-based access across 36 chains,
   signed booleans, JWKS-verifiable offline. Use when the user wants to gate a feature
   by token holdings, verify wallet eligibility, add on-chain trust checks, add token
   gating, check delegated authority or EAS attestations, or compose a `wallet_state`
@@ -31,7 +31,7 @@ Add **wallet auth** to a project — the same way you'd add OAuth, but for what 
 
 - **Category**: condition-based access. Send a wallet and a condition (token balance, NFT ownership, delegated authority, on-chain attestation, account code state), get back a cryptographically signed yes or no.
 - **Primitive**: read → evaluate → sign → keep. The API reads blockchain state, evaluates the condition, and signs the result (ES256, plus a post-quantum ML-DSA-65 signature on attest and trust). The caller keeps it: good for access for up to 30 minutes and good as evidence for as long as it is held. The signed boolean is portable: any downstream service can verify it against the public JWKS without calling the API back.
-- **Coverage**: 37 chains. 31 EVM chains (27 with optional Merkle storage proofs), plus Solana, XRPL, Bitcoin, Tron, Stellar, and Sui. NFT ownership on 33 of the 37 (EVM + Solana + XRPL); Bitcoin, Tron, Stellar and Sui are token-balance only.
+- **Coverage**: 36 chains. 30 EVM chains (26 with optional Merkle storage proofs), plus Solana, XRPL, Bitcoin, Tron, Stellar, and Sui. NFT ownership on 32 of the 36 (EVM + Solana + XRPL); Bitcoin, Tron, Stellar and Sui are token-balance only.
 - **What you return to the caller**: the signed boolean — never the raw balance. Standard mode is boolean-not-balance by construction; Merkle mode is opt-in and costs double because it reveals the balance.
 
 ## When to reach for this skill
@@ -59,7 +59,7 @@ Pick this when the developer says: "verify this wallet owns X," "gate by USDC ba
 
 ### `POST /v1/trust` — curated profile
 
-Use when the developer wants a pre-built snapshot instead of specifying conditions. Runs 155 base checks across 10 dimensions (stablecoins, governance, NFTs, staking, institutional stablecoins, tokenized treasuries, stablecoin deposits, wrapped bitcoin, names, account) on 27 chains, plus optional Solana, XRPL, Bitcoin, and Tron wallets (up to 176 checks across 29 chains in 14 dimensions; Stellar and Sui wallets switch on rows inside the base dimensions). Every check is a presence check; the `account` dimension reads the wallet's own code state (contract code or EIP-7702 delegation) on five chains. The dimensions come back in a fixed order (the ten base dimensions, then any of solana, xrpl, bitcoin, tron switched on). The signed `conditionSetVersion` (currently `2026-10-08`) names the check list run; log it, never reject on it. 3 credits standard, 6 with Merkle.
+Use when the developer wants a pre-built snapshot instead of specifying conditions. Runs 154 base checks across 10 dimensions (stablecoins, governance, NFTs, staking, institutional stablecoins, tokenized treasuries, stablecoin deposits, wrapped bitcoin, names, account) on 26 chains, plus optional Solana, XRPL, Bitcoin, and Tron wallets (up to 175 checks across 28 chains in 14 dimensions; Stellar and Sui wallets switch on rows inside the base dimensions). Every check is a presence check; the `account` dimension reads the wallet's own code state (contract code or EIP-7702 delegation) on five chains. The dimensions come back in a fixed order (the ten base dimensions, then any of solana, xrpl, bitcoin, tron switched on). The signed `conditionSetVersion` (currently `2026-12-28`) names the check list run; log it, never reject on it. 3 credits standard, 6 with Merkle.
 
 Pick this when the developer says: "give me a trust profile for this wallet," "show me what this wallet holds across chains," "pre-transaction trust check," "should I transact with this wallet."
 

@@ -34,7 +34,7 @@ X-API-Key: insr_live_...
 
 | Field | Format | Used for |
 |---|---|---|
-| `wallet` | `0x...` 40 hex chars | All 31 EVM chains |
+| `wallet` | `0x...` 40 hex chars | All 30 EVM chains |
 | `solanaWallet` | base58 | Solana conditions |
 | `xrplWallet` | r-address 25–35 chars | XRPL conditions |
 | `bitcoinWallet` | P2PKH / P2SH / bech32 / Taproot | Bitcoin conditions |
@@ -47,9 +47,9 @@ X-API-Key: insr_live_...
 | Flag | Value | Effect |
 |---|---|---|
 | `format` | `"jwt"` | Adds a ready-to-verify ES256 JWT to the response (no extra credit cost) |
-| `proof` | `"merkle"` | Adds EIP-1186 Merkle proofs on 27 of 31 EVM chains: storage proofs for `token_balance` conditions, account proofs (`subject: "account_code"`, with `codeHash` as the proven value) for `account_code` conditions, revocation-slot proofs for `erc7710_delegation`. Not available on ZKsync Era (324), Sei (1329), Viction (88) or XDC Network (50), nor on any non-EVM chain. Costs 2 credits instead of 1. Note: Merkle mode reveals the raw balance, standard mode never does. |
+| `proof` | `"merkle"` | Adds EIP-1186 Merkle proofs on 26 of 30 EVM chains: storage proofs for `token_balance` conditions, account proofs (`subject: "account_code"`, with `codeHash` as the proven value) for `account_code` conditions, revocation-slot proofs for `erc7710_delegation`. Not available on ZKsync Era (324), Sei (1329), Viction (88) or XDC Network (50), nor on any non-EVM chain. Costs 2 credits instead of 1. Note: Merkle mode reveals the raw balance, standard mode never does. |
 
-**Condition types**: `token_balance`, `nft_ownership` (33 of 37 chains: EVM + Solana + XRPL), `eas_attestation` (Ethereum, Optimism, Polygon, Base, Arbitrum), `farcaster_id`, `evm_view_call` (single-address-argument view function returning bool; needs `selector`, EVM chains only), `ratio_to_amount`, `ratio_to_supply`, `erc8004_agent` (Base; needs `agentId`), `erc7710_delegation` (Base; needs `delegationManager`, `expectedDelegator`, `delegation`; max 3 per call, 5-minute attestation expiry), and `account_code` (EVM chains only; needs `expect`: `"none"` for a plain key account with no code, `"eip7702"` for an EIP-7702 delegation designator, `"contract"` for any other code; optional `delegate`, only with `"eip7702"`, met only when the designator points at that address; a non-EVM `chainId` or a `delegate` with another `expect` is a `400`. The result is the boolean `met`; the code and the delegation target are never returned. Signed `evaluatedCondition`: `{"type":"account_code","chainId":8453,"expect":"eip7702","operator":"code_state"}` plus `delegate`, lowercase, when supplied. Real example: wallet `0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045` with `{"type":"account_code","chainId":8453,"expect":"eip7702"}` returns `met: true` and `conditionHash` `0x6c5752bfbfcfd6ba36c9cda6c74df567f0e0414da6b7a3176061ba734aeadc46`). Ten types in all.
+**Condition types**: `token_balance`, `nft_ownership` (32 of 36 chains: EVM + Solana + XRPL), `eas_attestation` (Ethereum, Optimism, Polygon, Base, Arbitrum), `farcaster_id`, `evm_view_call` (single-address-argument view function returning bool; needs `selector`, EVM chains only), `ratio_to_amount`, `ratio_to_supply`, `erc8004_agent` (Base; needs `agentId`), `erc7710_delegation` (Base; needs `delegationManager`, `expectedDelegator`, `delegation`; max 3 per call, 5-minute attestation expiry), and `account_code` (EVM chains only; needs `expect`: `"none"` for a plain key account with no code, `"eip7702"` for an EIP-7702 delegation designator, `"contract"` for any other code; optional `delegate`, only with `"eip7702"`, met only when the designator points at that address; a non-EVM `chainId` or a `delegate` with another `expect` is a `400`. The result is the boolean `met`; the code and the delegation target are never returned. Signed `evaluatedCondition`: `{"type":"account_code","chainId":8453,"expect":"eip7702","operator":"code_state"}` plus `delegate`, lowercase, when supplied. Real example: wallet `0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045` with `{"type":"account_code","chainId":8453,"expect":"eip7702"}` returns `met: true` and `conditionHash` `0x6c5752bfbfcfd6ba36c9cda6c74df567f0e0414da6b7a3176061ba734aeadc46`). Ten types in all.
 
 **Max conditions per call**: 10.
 
@@ -199,7 +199,7 @@ Verify the JWT with any standard library pointed at `https://insumermodel.com/.w
 | `data.attestation.results[].met` | Per-condition boolean |
 | `data.attestation.results[].evaluatedCondition` | Canonical form of the condition that was actually evaluated (may differ from your input where the API normalized it, for example the operator it applied) |
 | `data.attestation.results[].conditionHash` | SHA-256 of `evaluatedCondition`, prefixed `0x`. Callers can recompute to verify the condition wasn't tampered with. |
-| `data.attestation.results[].blockNumber` | Hex block number (all 31 EVM chains; Solana uses `slot`, XRPL uses `ledgerIndex`). API returns 503 if the anchor can't be captured rather than signing a partial result. |
+| `data.attestation.results[].blockNumber` | Hex block number (all 30 EVM chains; Solana uses `slot`, XRPL uses `ledgerIndex`). API returns 503 if the anchor can't be captured rather than signing a partial result. |
 | `data.attestation.results[].blockTimestamp` | ISO 8601 timestamp of the evaluation block |
 | `data.sig` | Base64 P1363 ES256 signature (88 chars). The preimage is selected by `data.kid`: `insumer-attest-v2` signs `"insumer.attestation.v2" + "\n" + canonical_json({v:2,id,pass,results,attestedAt})` (keys sorted recursively); `insumer-attest-v1` signs the bare `JSON.stringify({id,pass,results,attestedAt})`. `expiresAt` is outside the preimage. |
 | `data.pqSig` / `data.pqKid` | Post-quantum signature (ML-DSA-65, FIPS 204) over the post-quantum domain tag plus the same classical preimage; `pqKid` is `insumer-attest-pq1`, an RFC 9964 `AKP` entry in the same JWKS. Additive beside `sig`/`kid`. |
@@ -232,7 +232,7 @@ All errors follow the `ErrorEnvelope` shape:
 
 ## `POST /v1/trust`
 
-Curated wallet trust profile: 155 base checks across 27 chains in 10 dimensions, up to 176 checks across 29 chains in 14 dimensions with the optional wallets. Every check is a presence check (held or not held, never a balance; present or not present for the `account` dimension). Returns a signed profile with per-check booleans and an overall summary.
+Curated wallet trust profile: 154 base checks across 26 chains in 10 dimensions, up to 175 checks across 28 chains in 14 dimensions with the optional wallets. Every check is a presence check (held or not held, never a balance; present or not present for the `account` dimension). Returns a signed profile with per-check booleans and an overall summary.
 
 ### Request
 
@@ -267,16 +267,16 @@ Abbreviated; the ids and counts are from a real profile of `0x1601843c5E9bC251A3
   "ok": true,
   "data": {
     "trust": {
-      "id": "TRST-81224",
+      "id": "TRST-DD644",
       "wallet": "0x1601843c5E9bC251A3272907010AFa41Fa18347E",
-      "conditionSetVersion": "2026-10-08",
+      "conditionSetVersion": "2026-12-28",
       "dimensions": {
         "stablecoins": {
           "checks": [ { "label": "...", "met": true, "chainId": 1, "..." } ],
-          "passCount": 6,
+          "passCount": 5,
           "failCount": 46,
           "notEvaluatedCount": 0,
-          "total": 52
+          "total": 51
         },
         "governance": { "checks": [ ... ], "passCount": 0, "failCount": 8, "notEvaluatedCount": 0, "total": 8 },
         "nfts":       { "checks": [ ... ], "passCount": 0, "failCount": 3, "notEvaluatedCount": 0, "total": 3 },
@@ -288,8 +288,8 @@ Abbreviated; the ids and counts are from a real profile of `0x1601843c5E9bC251A3
         "names":                { "checks": [ ... ], "passCount": 0, "failCount": 2, "notEvaluatedCount": 0, "total": 2 },
         "account": {
           "checks": [
-            { "label": "Contract code on Ethereum", "chainId": 1, "met": true, "evaluatedCondition": { "type": "account_code", "chainId": 1, "expect": "contract", "operator": "code_state" }, "conditionHash": "0xfd7b6aa42eb012184fa54d9d5d99c6ab18481e0ce33ec0ec0e9d28d37b54ccbc", "blockNumber": "0x18eea5a", "blockTimestamp": "2026-10-07T21:52:59.000Z" },
-            { "label": "EIP-7702 delegation on Ethereum", "chainId": 1, "met": false, "evaluatedCondition": { "type": "account_code", "chainId": 1, "expect": "eip7702", "operator": "code_state" }, "conditionHash": "0xdef6fadcef95f59f4621fa2bf788e6be0ffc0492dba22038999b8cd757adf18b", "blockNumber": "0x18eea5a", "blockTimestamp": "2026-10-07T21:52:59.000Z" },
+            { "label": "Contract code on Ethereum", "chainId": 1, "met": true, "evaluatedCondition": { "type": "account_code", "chainId": 1, "expect": "contract", "operator": "code_state" }, "conditionHash": "0xfd7b6aa42eb012184fa54d9d5d99c6ab18481e0ce33ec0ec0e9d28d37b54ccbc", "blockNumber": "0x197e250", "blockTimestamp": "2026-12-28T20:04:59.000Z" },
+            { "label": "EIP-7702 delegation on Ethereum", "chainId": 1, "met": false, "evaluatedCondition": { "type": "account_code", "chainId": 1, "expect": "eip7702", "operator": "code_state" }, "conditionHash": "0xdef6fadcef95f59f4621fa2bf788e6be0ffc0492dba22038999b8cd757adf18b", "blockNumber": "0x197e250", "blockTimestamp": "2026-12-28T20:04:59.000Z" },
             "..."
           ],
           "passCount": 5, "failCount": 5, "notEvaluatedCount": 0, "total": 10
@@ -298,15 +298,15 @@ Abbreviated; the ids and counts are from a real profile of `0x1601843c5E9bC251A3
         "xrpl":       { "checks": [ ... ], "...": "only present when xrplWallet provided" }
       },
       "summary": {
-        "totalChecks": 155,
-        "totalPassed": 16,
+        "totalChecks": 154,
+        "totalPassed": 15,
         "totalFailed": 132,
         "totalNotEvaluated": 7,
         "dimensionsWithActivity": 3,
         "dimensionsChecked": 10
       },
-      "profiledAt": "2026-10-07T21:53:04.795Z",
-      "expiresAt": "2026-10-07T22:23:04.795Z"
+      "profiledAt": "2026-12-28T20:05:05.772Z",
+      "expiresAt": "2026-12-28T20:35:05.772Z"
     },
     "sig": "base64 P1363 signature over trust object",
     "kid": "insumer-trust-v2",
@@ -317,14 +317,14 @@ Abbreviated; the ids and counts are from a real profile of `0x1601843c5E9bC251A3
     "creditsRemaining": 850,
     "creditsCharged": 3,
     "version": "1.0",
-    "timestamp": "2026-10-07T21:53:05.000Z"
+    "timestamp": "2026-12-28T20:05:06.000Z"
   }
 }
 ```
 
 ### Dimensions
 
-- **stablecoins**: USDC, USDT, OUSD, PYUSD, USDG, USD1, RLUSD, USDS, DAI and EURC across 23 EVM chains (52 checks)
+- **stablecoins**: USDC, USDT, OUSD, PYUSD, USDG, USD1, RLUSD, USDS, DAI and EURC across 22 EVM chains (51 checks)
 - **governance**: UNI, AAVE, ENS, LDO, SKY and COMP on Ethereum, ARB on Arbitrum, OP on Optimism (8 checks)
 - **nfts**: BAYC, Pudgy Penguins and Wrapped CryptoPunks on Ethereum (3 checks)
 - **staking**: stETH, rETH, cbETH, wstETH and weETH on Ethereum (5 checks)
@@ -339,7 +339,7 @@ Abbreviated; the ids and counts are from a real profile of `0x1601843c5E9bC251A3
 - **bitcoin**: native BTC (1 check, only when `bitcoinWallet` provided)
 - **tron**: USDT, USD1, WBTC on Tron (3 checks, only when `tronWallet` provided)
 
-Base profile is 155 checks across 27 chains in 10 dimensions. With optional Solana + XRPL + Bitcoin + Tron wallets it reaches up to 176 checks across 29 chains in 14 dimensions. The dimensions come back in a fixed order: the base dimensions as listed above (`stablecoins` through `names`, then `account`), then whichever of `solana`, `xrpl`, `bitcoin`, `tron` were switched on, in that order; the order is the same for every wallet in a batch. `conditionSetVersion` is a dated set id (currently `"2026-10-08"`), the same on every key version, signed with the profile; it names the check list that was run. Readers log it and must not reject on it.
+Base profile is 154 checks across 26 chains in 10 dimensions. With optional Solana + XRPL + Bitcoin + Tron wallets it reaches up to 175 checks across 28 chains in 14 dimensions. The dimensions come back in a fixed order: the base dimensions as listed above (`stablecoins` through `names`, then `account`), then whichever of `solana`, `xrpl`, `bitcoin`, `tron` were switched on, in that order; the order is the same for every wallet in a batch. `conditionSetVersion` is a dated set id (currently `"2026-12-28"`), the same on every key version, signed with the profile; it names the check list that was run. Readers log it and must not reject on it.
 
 ### Credits
 

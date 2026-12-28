@@ -47,7 +47,7 @@ Claude will use the skill to produce correct, signature-verifying code.
 
 InsumerAPI is a wallet auth primitive: read → evaluate → sign → keep.
 
-1. **Read**: the API reads blockchain state across 37 chains (31 EVM, 27 of them with Merkle proofs, plus Solana, XRPL, Bitcoin, Tron, Stellar, Sui).
+1. **Read**: the API reads blockchain state across 36 chains (30 EVM, 26 of them with Merkle proofs, plus Solana, XRPL, Bitcoin, Tron, Stellar, Sui).
 2. **Evaluate**: it evaluates your conditions (token balance threshold, NFT ownership, delegated authority, EAS attestation) against that state.
 3. **Sign**: it returns a boolean (pass / fail) signed with ES256 and wrapped in an ES256 JWT with a `kid` that any party can resolve through a public JWKS at `https://insumermodel.com/.well-known/jwks.json`.
 4. **Keep**: the signed result is good for access for up to 30 minutes and good as evidence for as long as you hold it, checkable offline against a saved copy of the public keys. InsumerAPI cannot reproduce it later, so the signed result is your record.
@@ -78,7 +78,7 @@ The top-up path is the only continuous-identity upgrade: same key, history prese
 ## Endpoints (the two the skill uses)
 
 - `POST /v1/attest`: 1–10 custom conditions, per-condition booleans, one overall `pass`. 1 credit.
-- `POST /v1/trust`: curated profile of 155 base checks across 27 chains in 10 dimensions (stablecoins, governance, NFTs, staking, institutional stablecoins, tokenized treasuries, stablecoin deposits, wrapped bitcoin, names, account), up to 176 checks across 29 chains in 14 dimensions with the optional wallets. Every check is a presence check. 3 credits.
+- `POST /v1/trust`: curated profile of 154 base checks across 26 chains in 10 dimensions (stablecoins, governance, NFTs, staking, institutional stablecoins, tokenized treasuries, stablecoin deposits, wrapped bitcoin, names, account), up to 175 checks across 28 chains in 14 dimensions with the optional wallets. Every check is a presence check. 3 credits.
 
 Full shapes in `reference/endpoints.md`.
 
